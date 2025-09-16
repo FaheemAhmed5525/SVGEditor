@@ -1,0 +1,68 @@
+:root {
+  --toolbar-h: 44px;
+  --sidebar-w: 240px;
+  --status-h: 24px;
+  --line: #255cca;
+  --bg: #1a1010;
+  --ink: #111827;
+}
+
+* { box-sizing: border-box; }
+html, body { margin:0; height:100%; }
+
+body {
+  display: grid;
+  grid-template-rows: var(--toolbar-h) 1fr var(--status-h);
+  grid-template-columns: 100%;
+  font: 14px/1.5 system-ui, sans-serif;
+  color: var(--ink);
+}
+
+#toolbar {
+  display: flex;
+  gap: 0; /* no space between buttons */
+  border-bottom: 1px solid var(--line);
+  background: #f8fafc;
+}
+#toolbar button {
+  border: none;
+  background: transparent;
+  padding: 0 12px;
+  cursor: pointer;
+}
+#toolbar button:hover {
+  background: #eef2ff;
+}
+
+#app {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+}
+
+#sidebar {
+  border-right: 1px solid var(--line);
+  background: #fafafa;
+  padding: 8px;
+}
+
+#stage {
+  background: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#statusbar {
+  border-top: 1px solid var(--line);
+  background: #f8fafc;
+  font-size: 12px;
+  padding: 0 8px;
+}
+
+#stage {
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    repeating-conic-gradient(#f8fafc 0 25%, #f3f4f6 0 50%) 0/20px 20px;
+}
+#stage svg { background:#fff; outline:1px solid #e5e7eb; }
+

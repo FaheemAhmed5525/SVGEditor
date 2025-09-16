@@ -1,0 +1,421 @@
+<!-- <!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SVG Architecture Editor — Skeleton</title>
+<style>
+  /* ---------- Design tokens (content rhythm) ---------- */
+  :root{
+    --bg: #ffffff;
+    --ink: #111827;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+
+    --accent: #2563eb;
+    --accent-ink: #ffffff;
+
+    --space-0: 0;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+
+    --radius-1: 6px;
+    --radius-2: 10px;
+
+    --font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --mono: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --toolbar-h: 44px;
+    --status-h: 24px;
+    --sidebar-w: 280px;
+  }
+
+  /* ---------- Global ---------- */
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font: var(--font);
+    background: var(--bg);
+    display: grid;
+    grid-template-rows: var(--toolbar-h) 1fr var(--status-h);
+    grid-template-columns: 100%;
+  }
+
+  /* ---------- Toolbar (no gaps between buttons) ---------- */
+  header#toolbar {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--line);
+    background: #f8fafc;
+  }
+  .menubar {
+    display: inline-flex;
+    align-items: stretch;
+    /* no space between */
+  }
+  .menu {
+    position: relative;
+    border-right: 1px solid var(--line);
+  }
+  .menu > button {
+    height: var(--toolbar-h);
+    padding: 0 var(--space-4);
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+    /* remove default gaps between neighbors by sharing borders */
+    border-left: 1px solid var(--line);
+  }
+  .menu:first-child > button { border-left: 0; }
+  .menu > button:hover,
+  .menu:focus-within > button { background: #eef2ff; }
+
+  /* Dropdowns (CSS-only hover/focus) */
+  .menu:where(:hover, :focus-within) .dropdown { display: block; }
+  .dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: -1px;
+    min-width: 220px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 var(--radius-1) var(--radius-1);
+    box-shadow: 0 6px 16px rgba(0,0,0,.07);
+    padding: var(--space-2) 0;
+    z-index: 20;
+  }
+  .dropdown .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 8px 12px;
+    color: var(--ink);
+    text-decoration: none;
+    cursor: default;
+  }
+  .dropdown .item:hover { background: #f3f4f6; }
+  .dropdown .sep { height: 1px; background: var(--line); margin: var(--space-2) 0; }
+  .kbd { font: var(--mono); color: var(--muted); }
+
+  /* ---------- App shell ---------- */
+  #app {
+    display: grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    min-height: 0;
+  }
+
+  /* ---------- Sidebar ---------- */
+  aside#sidebar {
+    border-right: 1px solid var(--line);
+    background: #fbfbfb;
+    padding: var(--space-3);
+    overflow: auto;
+  }
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-1);
+    background: #fff;
+    margin-bottom: var(--space-3);
+  }
+  .panel-header {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--line);
+    font-weight: 600;
+  }
+  .panel-body {
+    padding: var(--space-3);
+    display: grid;
+    gap: var(--space-3);
+  }
+  .field { display: grid; gap: 4px; }
+  .field label { color: var(--muted); font-size: 12px; }
+  .field input[type="text"],
+  .field input[type="number"],
+  .field input[type="color"],
+  .field select {
+    width: 100%;
+    height: 30px;
+    padding: 4px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    font: inherit;
+  }
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+  }
+  .tool-btn {
+    height: 34px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+  }
+  .tool-btn:hover { background: #f3f4f6; }
+
+  /* ---------- Stage ---------- */
+  main#stage {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    background:
+      linear-gradient(#fff, #fff) padding-box,
+      repeating-conic-gradient(#f8fafc 0 25%, #f3f4f6 0 50%) 0/20px 20px;
+  }
+  /* Placeholder drop zone for the SVG */
+  .stage-placeholder {
+    position: absolute;
+    inset: var(--space-6);
+    border: 2px dashed var(--line);
+    border-radius: var(--radius-2);
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+  }
+
+  /* ---------- Status bar ---------- */
+  footer#statusbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0 var(--space-3);
+    border-top: 1px solid var(--line);
+    background: #f8fafc;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ---------- Responsive tweaks ---------- */
+  @media (max-width: 960px){
+    :root { --sidebar-w: 240px; }
+  }
+  @media (max-width: 720px){
+    :root { --sidebar-w: 200px; }
+    .dropdown { left: 0; right: 0; min-width: 0; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top toolbar >
+  <header id="toolbar" role="toolbar" aria-label="Main toolbar">
+    <nav class="menubar" aria-label="Menus">
+      <!-- File ->
+      <div class="menu" aria-haspopup="true">
+        <button type="button" aria-expanded="false">File ▾</button>
+        <div class="dropdown" role="menu">
+          <div class="item" role="menuitem">New<span class="kbd">⌘N</span></div>
+          <div class="item" role="menuitem">Open…<span class="kbd">⌘O</span></div>
+          <div class="item" role="menuitem">Open from Drive…</div>
+          <div class="sep"></div>
+          <div class="item" role="menuitem">Save<span class="kbd">⌘S</span></div>
+          <div class="item" role="menuitem">Save As…<span class="kbd">⇧⌘S</span></div>
+          <div class="sep"></div>
+          <div class="item" role="menuitem">Export PNG…</div>
+          <div class="item" role="menuitem">Export PDF…</div>
+        </div>
+      </div>
+
+      <!-- Edit ->
+      <div class="menu" aria-haspopup="true">
+        <button type="button" aria-expanded="false">Edit ▾</button>
+        <div class="dropdown" role="menu">
+          <div class="item" role="menuitem">Undo<span class="kbd">⌘Z</span></div>
+          <div class="item" role="menuitem">Redo<span class="kbd">⇧⌘Z</span></div>
+          <div class="sep"></div>
+          <div class="item" role="menuitem">Cut<span class="kbd">⌘X</span></div>
+          <div class="item" role="menuitem">Copy<span class="kbd">⌘C</span></div>
+          <div class="item" role="menuitem">Paste<span class="kbd">⌘V</span></div>
+          <div class="sep"></div>
+          <div class="item" role="menuitem">Select All<span class="kbd">⌘A</span></div>
+          <div class="item" role="menuitem">Delete<span class="kbd">⌫</span></div>
+        </div>
+      </div>
+
+      <!-- Tools ->
+      <div class="menu" aria-haspopup="true">
+        <button type="button" aria-expanded="false">Tools ▾</button>
+        <div class="dropdown" role="menu">
+          <div class="item" role="menuitem">Pointer / Select</div>
+          <div class="item" role="menuitem">Text</div>
+          <div class="item" role="menuitem">Node</div>
+          <div class="item" role="menuitem">Edge</div>
+          <div class="sep"></div>
+          <div class="item" role="menuitem">Zoom In</div>
+          <div class="item" role="menuitem">Zoom Out</div>
+          <div class="item" role="menuitem">Fit to Screen</div>
+        </div>
+      </div>
+    </nav>
+    <!-- you can add right-side quick actions later ->
+  </header>
+
+  <!-- App area ->
+  <div id="app">
+    <!-- Sidebar ->
+    <aside id="sidebar" aria-label="Tools & Properties">
+      <!-- Select / Transform ->
+      <section class="panel">
+        <div class="panel-header">Select & Transform</div>
+        <div class="panel-body">
+          <div class="tool-grid">
+            <button class="tool-btn" title="Pointer">Pointer</button>
+            <button class="tool-btn" title="Resize">Resize</button>
+            <button class="tool-btn" title="Rotate">Rotate</button>
+          </div>
+          <div class="field">
+            <label for="pos-x">Position X</label>
+            <input id="pos-x" type="number" placeholder="e.g. 120" />
+          </div>
+          <div class="field">
+            <label for="pos-y">Position Y</label>
+            <input id="pos-y" type="number" placeholder="e.g. 240" />
+          </div>
+          <div class="field">
+            <label for="rotation">Rotation (°)</label>
+            <input id="rotation" type="number" placeholder="0" />
+          </div>
+          <div class="field">
+            <label for="size-w">Width</label>
+            <input id="size-w" type="number" placeholder="200" />
+          </div>
+          <div class="field">
+            <label for="size-h">Height</label>
+            <input id="size-h" type="number" placeholder="100" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Appearance ->
+      <section class="panel">
+        <div class="panel-header">Appearance</div>
+        <div class="panel-body">
+          <div class="field">
+            <label for="fill">Fill</label>
+            <input id="fill" type="color" value="#ffffff" />
+          </div>
+          <div class="field">
+            <label for="stroke">Stroke</label>
+            <input id="stroke" type="color" value="#111827" />
+          </div>
+          <div class="field">
+            <label for="stroke-w">Stroke Width</label>
+            <input id="stroke-w" type="number" step="0.5" value="1.5" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Text ->
+      <section class="panel">
+        <div class="panel-header">Text</div>
+        <div class="panel-body">
+          <div class="field">
+            <label for="text-content">Content</label>
+            <input id="text-content" type="text" placeholder="Label…" />
+          </div>
+          <div class="field">
+            <label for="font-family">Font</label>
+            <select id="font-family">
+              <option>system-ui</option>
+              <option>Inter</option>
+              <option>Roboto</option>
+              <option>Segoe UI</option>
+              <option>Monospace</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="font-size">Size</label>
+            <input id="font-size" type="number" value="14" />
+          </div>
+          <div class="field">
+            <label for="text-align">Align</label>
+            <select id="text-align">
+              <option>left</option>
+              <option>center</option>
+              <option>right</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Shapes ->
+      <section class="panel">
+        <div class="panel-header">Shapes</div>
+        <div class="panel-body">
+          <div class="tool-grid">
+            <button class="tool-btn" title="Rectangle">Rect</button>
+            <button class="tool-btn" title="Rounded Rectangle">Round</button>
+            <button class="tool-btn" title="Circle/Ellipse">Circle</button>
+            <button class="tool-btn" title="Line">Line</button>
+            <button class="tool-btn" title="Arrow">Arrow</button>
+            <button class="tool-btn" title="Path">Path</button>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Stage ->
+    <main id="stage" aria-label="Canvas">
+      <div class="stage-placeholder">
+        SVG stage — your diagram will render here
+      </div>
+    </main>
+  </div>
+
+  <!-- Status bar ->
+  <footer id="statusbar" aria-live="polite">
+    <span>Ready</span>
+    <span>•</span>
+    <span>Zoom: 100%</span>
+    <span>•</span>
+    <span>Coords: x–, y–</span>
+  </footer>
+
+</body>
+</html> -->
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>SVG Editor</title>
+  <link rel="stylesheet" href="CSS/style.css">
+</head>
+<body>
+  <header id="toolbar">
+    <nav>
+      <button data-action="file:new">File</button>
+      <button data-action="edit:undo">Edit</button>
+      <button data-action="tools:select">Tools</button>
+    </nav>
+  </header>
+
+  <div id="app">
+    <aside id="sidebar">
+      <!-- tool panels go here -->
+      <p>Sidebar tools</p>
+    </aside>
+    <main id="stage">
+      <!-- SVG injected here by app.js -->
+    </main>
+  </div>
+
+  <footer id="statusbar">Ready</footer>
+
+  <script type="module" src="JS/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600">
+  <rect id="rect1" x="100" y="80" width="200" height="120" fill="skyblue"/>
+  <circle id="circle1" cx="400" cy="300" r="60" fill="lightgreen"/>
+  <text id="label1" x="200" y="250">Hello SVG</text>
+</svg>
