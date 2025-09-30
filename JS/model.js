@@ -46,6 +46,8 @@ export function modelToSVG(model) {
   model.nodes.forEach(node => {
     const el = document.createElementNS(ns, node.type);
     el.setAttribute("id", node.id);
+    el.dataset.id = node.id;           
+    el.dataset.type = node.type; 
 
     if (node.type === "rect") {
       el.setAttribute("x", node.x * model.width);

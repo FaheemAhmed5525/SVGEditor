@@ -66,3 +66,18 @@ body {
 }
 #stage svg { background:#fff; outline:1px solid #e5e7eb; }
 
+
+/* Selection visuals */
+.selected {
+  outline: 2px solid #4C9AFE;           /* fallback for HTML elements */
+}
+#stage svg .selected {
+  filter: drop-shadow(0 0 0 #4C9AFE);   /* visible halo */
+  stroke: #4C9AFE !important;
+  stroke-width: 2 !important;
+}
+/* visuals + better touch behavior */
+#stage { touch-action: none; }              /* allow pointer events on touch */
+#stage svg [data-id] { cursor: default; }
+#stage svg .selected { cursor: grab; }
+#stage svg .dragging { cursor: grabbing; }
